@@ -1,5 +1,8 @@
 import { PROGRESS_OPTIONS } from "@/lib/validation";
 
+// 목록 한 페이지에 보여줄 건수
+export const PAGE_SIZE = 20;
+
 export type Counseling = {
   id: number;
   counseled_at: string;
@@ -12,6 +15,8 @@ export type Counseling = {
   progress: string | null;
   content: string | null;
 };
+
+export type CounselingListItem = Omit<Counseling, "progress" | "content">;
 
 // 저장된 상담진행사항을 선택 항목 목록으로 바꾼다.
 // 체크 방식 이전에 자유롭게 입력한 글이면 null.

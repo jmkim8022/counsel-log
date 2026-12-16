@@ -1,17 +1,15 @@
 import { NextResponse } from "next/server";
+import { readJson, validationError } from "@/lib/api";
 import { createClient } from "@/lib/supabase/server";
+import {
+  AUTH_UNAVAILABLE_MESSAGE,
+  isAuthUnavailable,
+} from "@/lib/supabase/shared";
 import { loginSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
-  const parsed = loginSchema.safeParse(body);
-
-  if (!parsed.success) {
-    const error = parsed.error.issues[0].path.length
-      ? parsed.error.issues[0].message
-      : "요청 형식이 올바르지 않습니다.";
-    return NextResponse.json({ error }, { status: 400 });
-  }
+  const parsed = loginSchema.safeParse(await readJson(request));
+  if (!parsed.success) return validationError(parsed.error);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -38,6 +36,12 @@ export async function POST(request: Request) {
   }
 
   console.error("로그인 처리 실패:", error.code, error.status);
+  if (isAuthUnavailable(error)) {
+    return NextResponse.json(
+      { error: AUTH_UNAVAILABLE_MESSAGE },
+      { status: 503 },
+    );
+  }
   return NextResponse.json(
     { error: "로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요." },
     { status: 500 },

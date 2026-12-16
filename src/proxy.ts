@@ -1,5 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  AUTH_UNAVAILABLE_MESSAGE,
+  authCookieOptions,
+  isAuthUnavailable,
+  toSessionCookie,
+} from "@/lib/supabase/shared";
 
 // 로그인 없이 접근할 수 있는 경로
 const PUBLIC_PATHS = ["/login", "/api/auth/login"];
@@ -11,6 +17,7 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      cookieOptions: authCookieOptions,
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -21,7 +28,7 @@ export async function proxy(request: NextRequest) {
           );
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
+            response.cookies.set(name, value, toSessionCookie(options)),
           );
           // 인증 쿠키가 담긴 응답이 CDN에 캐시되지 않게 한다.
           Object.entries(headers).forEach(([key, value]) =>
@@ -33,9 +40,31 @@ export async function proxy(request: NextRequest) {
   );
 
   // 토큰을 검증하고, 만료되었으면 갱신한다.
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims);
   const { pathname } = request.nextUrl;
+
+  // 인증 서버 장애를 미로그인으로 안내하지 않는다. 로그아웃은 장애 중에도 허용한다.
+  if (
+    !isLoggedIn &&
+    isAuthUnavailable(error) &&
+    !PUBLIC_PATHS.includes(pathname)
+  ) {
+    console.error("인증 서버 연결 실패:", error?.code, error?.status);
+    if (pathname === "/api/auth/logout") return response;
+    return withAuthCookies(
+      pathname.startsWith("/api/")
+        ? NextResponse.json({ error: AUTH_UNAVAILABLE_MESSAGE }, { status: 503 })
+        : new NextResponse(
+            `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>졸업생 상담일지</title><p>${AUTH_UNAVAILABLE_MESSAGE}</p></html>`,
+            {
+              status: 503,
+              headers: { "Content-Type": "text/html; charset=utf-8" },
+            },
+          ),
+      response,
+    );
+  }
 
   if (!isLoggedIn && !PUBLIC_PATHS.includes(pathname)) {
     if (pathname.startsWith("/api/")) {

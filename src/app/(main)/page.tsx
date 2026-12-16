@@ -4,8 +4,9 @@ import { CounselingList } from "@/components/counseling-list";
 import { inputClass, primaryButton, secondaryButton } from "@/components/ui";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const { q: rawQ } = await searchParams;
+  const { q: rawQ, page: rawPage } = await searchParams;
   const q = (Array.isArray(rawQ) ? rawQ[0] : (rawQ ?? "")).trim();
+  const page = (Array.isArray(rawPage) ? rawPage[0] : rawPage) || "1";
 
   return (
     <>
@@ -29,7 +30,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           검색
         </button>
       </Form>
-      <CounselingList key={`list-${q}`} q={q} />
+      <CounselingList key={`list-${q}-${page}`} q={q} page={page} />
     </>
   );
 }

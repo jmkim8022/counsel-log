@@ -20,7 +20,8 @@ import { useApiData } from "@/lib/use-api-data";
 export function CounselingDetail({ id }: { id: string }) {
   const router = useRouter();
   const path = `/api/counselings/${encodeURIComponent(id)}`;
-  const { data, error, retry } = useApiData<Counseling>(path);
+  const { result, error, retry } = useApiData<{ data: Counseling }>(path);
+  const data = result?.data;
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 

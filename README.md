@@ -34,3 +34,27 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+# 졸업생 상담일지
+
+고졸 취업 졸업생의 상담 내용을 기록·관리하는 웹앱
+
+- 배포 URL: https://...vercel.app
+- 데모 계정: demo@counsel.test / (비밀번호) ※ 데이터는 모두 가상 데이터
+
+## 해결하려는 문제 / 사용자
+
+## 주요 기능
+
+## 기술 스택
+
+## 실행 방법
+
+1. git clone ...
+2. npm install
+3. .env.local 작성 (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY)
+4. npm run dev
+
+## DB 구조 (counselings 테이블, RLS 정책)
+
+## AI 활용 기록 → docs/AI_LOG.md

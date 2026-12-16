@@ -1,17 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { ErrorMessage, Loading } from "@/components/ui";
-import { formatDateTime, type Counseling } from "@/lib/counseling";
+import { ErrorMessage, Loading, secondaryButton } from "@/components/ui";
+import {
+  formatDateTime,
+  PAGE_SIZE,
+  type CounselingListItem,
+} from "@/lib/counseling";
 import { useApiData } from "@/lib/use-api-data";
 
-export function CounselingList({ q }: { q: string }) {
-  const { data, error, retry } = useApiData<Counseling[]>(
-    `/api/counselings${q ? `?q=${encodeURIComponent(q)}` : ""}`,
-  );
+function listQuery(q: string, page: string | number) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (String(page) !== "1") params.set("page", String(page));
+  return params.size ? `?${params}` : "";
+}
+
+export function CounselingList({ q, page }: { q: string; page: string }) {
+  const { result, error, retry } = useApiData<{
+    data: CounselingListItem[];
+    total: number;
+  }>(`/api/counselings${listQuery(q, page)}`);
 
   if (error) return <ErrorMessage message={error} onRetry={retry} />;
-  if (!data) return <Loading />;
+  if (!result) return <Loading />;
+
+  const { data, total } = result;
+  const current = Number(page);
+  const lastPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
   if (data.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-zinc-300 px-4 py-12 text-center break-keep text-zinc-500 dark:border-zinc-700">
@@ -111,6 +127,31 @@ export function CounselingList({ q }: { q: string }) {
           </tbody>
         </table>
       </div>
+
+      <nav
+        aria-label="페이지 이동"
+        className="mt-5 flex items-center justify-center gap-4 text-sm"
+      >
+        {current > 1 && (
+          <Link
+            href={`/${listQuery(q, current - 1)}`}
+            className={secondaryButton}
+          >
+            이전
+          </Link>
+        )}
+        <span>
+          {current} / {lastPage} 페이지 (총 {total}건)
+        </span>
+        {current < lastPage && (
+          <Link
+            href={`/${listQuery(q, current + 1)}`}
+            className={secondaryButton}
+          >
+            다음
+          </Link>
+        )}
+      </nav>
     </>
   );
 }

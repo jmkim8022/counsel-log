@@ -60,9 +60,9 @@ export function CounselingForm({
   const military = counseling?.military_status;
   // 목록에 없는 기존 값이 저장할 때 조용히 지워지지 않도록 선택지에 남긴다.
   const militaryOptions: string[] = [...MILITARY_STATUSES];
-  if (military && !militaryOptions.includes(military)) {
-    militaryOptions.push(military);
-  }
+  const unlistedMilitary =
+    military && !militaryOptions.includes(military) ? military : null;
+  if (unlistedMilitary) militaryOptions.push(unlistedMilitary);
 
   const savedProgress = parseProgress(counseling?.progress ?? null);
 
@@ -73,6 +73,11 @@ export function CounselingForm({
     const body = {
       ...Object.fromEntries(form),
       graduation_year: parseYear(String(form.get("graduation_year"))),
+      // 목록에 없는 기존 값을 바꾸지 않았으면 보내지 않아 그대로 둔다.
+      ...(unlistedMilitary &&
+        form.get("military_status") === unlistedMilitary && {
+          military_status: undefined,
+        }),
       // 예전에 입력한 글이 있고 새로 선택한 항목이 없으면 보내지 않아 그대로 둔다.
       progress:
         savedProgress === null && progress.length === 0 ? undefined : progress,
