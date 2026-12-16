@@ -39,8 +39,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 고졸 취업 졸업생의 상담 내용을 기록·관리하는 웹앱
 
-- 배포 URL: https://...vercel.app
-- 데모 계정: demo@counsel.test / (비밀번호) ※ 데이터는 모두 가상 데이터
+- 배포 URL: https://counsel-log.vercel.app
+- 이용 방법: 로그인 화면에서 "과제 제출을 위한 입장" 버튼을 누르면 됩니다. ※ 데이터는 모두 가상 데이터
 
 ## 해결하려는 문제 / 사용자
 
@@ -52,7 +52,9 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 1. git clone ...
 2. npm install
-3. .env.local 작성 (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY)
+3. .env.local 작성
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `DEMO_EMAIL`, `DEMO_PASSWORD`: 입장 버튼이 사용하는 전용 계정. 비밀번호에 `#`이 있으면 작은따옴표로 감싸고, `$`는 `\$`로 적는다.
 4. npm run dev
 
 ## DB 구조 (counselings 테이블, RLS 정책)

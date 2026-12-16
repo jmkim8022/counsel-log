@@ -8,7 +8,7 @@ import {
 } from "@/lib/supabase/shared";
 
 // 로그인 없이 접근할 수 있는 경로
-const PUBLIC_PATHS = ["/login", "/api/auth/login"];
+const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/auth/demo"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

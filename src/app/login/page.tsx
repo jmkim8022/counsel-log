@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SUBMISSION_MODE } from "@/lib/submission";
+import { EntryButton } from "./entry-button";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "로그인 | 졸업생 상담일지" };
@@ -11,7 +13,7 @@ export default function LoginPage() {
         <p className="mt-2 text-center text-sm break-keep text-zinc-600 dark:text-zinc-400">
           청주공업고등학교 졸업생지원관
         </p>
-        <LoginForm />
+        {SUBMISSION_MODE ? <EntryButton /> : <LoginForm />}
       </div>
     </main>
   );

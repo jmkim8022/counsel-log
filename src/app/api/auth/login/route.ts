@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { readJson, validationError } from "@/lib/api";
+import { errorResponse, readJson, validationError } from "@/lib/api";
+import { SUBMISSION_MODE } from "@/lib/submission";
 import { createClient } from "@/lib/supabase/server";
 import {
   AUTH_UNAVAILABLE_MESSAGE,
@@ -8,6 +9,10 @@ import {
 import { loginSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  if (SUBMISSION_MODE) {
+    return errorResponse(403, "과제 제출 기간에는 로그인을 사용할 수 없습니다.");
+  }
+
   const parsed = loginSchema.safeParse(await readJson(request));
   if (!parsed.success) return validationError(parsed.error);
 
